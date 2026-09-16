@@ -77,3 +77,19 @@ function Home() {
 
 export default Home
 ```
+
+### What is not prefixed
+
+`basePath` is applied automatically by `next/link`, `next/router` and the App Router navigation APIs, by server-side `redirect()`, by the `source` of `redirects`, `rewrites` and `headers`, and to static assets under `/_next/`. It is **not** applied to URLs you build by hand. The following need the prefix added in your code:
+
+| Where | What to do |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `window.location.href = '/x'`, `location.assign()`, `history.pushState()`             | Prepend `basePath` yourself                                                |
+| `new URL('/x', window.location.origin)`                                               | The origin has no `basePath`; build the path first                         |
+| Raw `<a href="/x">`, `<img src="/x">`, `<link href="/x">`, `<form action="/x">`       | Prepend `basePath`, or use `next/link` for navigation                      |
+| `next/image` `src`                                                                    | See [Images](#images)                                                      |
+| `metadata` URLs such as `icons` and `openGraph.images`                                | Prepend `basePath`, or use an absolute URL                                 |
+| `Location` headers you set in Route Handlers or API Routes (e.g. `res.redirect('/x')`) | Prepend `basePath`                                                         |
+| `NextResponse.redirect(new URL('/x', request.url))` in Middleware                     | Use `request.nextUrl.basePath` when building the URL                       |
+
+A simple way to keep this consistent is to read the value once (for example from `process.env.NEXT_PUBLIC_BASE_PATH`, or `useRouter().basePath` in the Pages Router) and route every hand-built URL through a single helper.
